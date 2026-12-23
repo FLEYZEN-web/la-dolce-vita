@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+*.tsbuildinfo
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Vercel local state
+.vercel
+
+# Editor / OS
+.DS_Store
+*.log
+.vscode/
+.idea/

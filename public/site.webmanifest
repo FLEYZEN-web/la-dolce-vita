@@ -1,0 +1,28 @@
+{
+  "name": "LA DOLCE VITA — Ristorante Italiano",
+  "short_name": "La Dolce Vita",
+  "description": "Two-Michelin-Star Italian Fine Gastronomy in Milano. Interactive 7-slide luxury culinary menu with live ordering and table reservations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

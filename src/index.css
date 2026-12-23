@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #000000;
+  --color-obsidian-elevated: #0a0a0a;
+  --color-ivory: #f5f0e8;
+  --color-limestone: #9e9589;
+  --color-champagne: #c8a97e;
+  --color-champagne-soft: #e2caa3;
+
+  --font-display: "Anton", "Oswald", "Impact", sans-serif;
+  --font-display-cyr: "Oswald", "Anton", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #000000;
+  color: #f5f0e8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  color: #f5f0e8;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+/* Vertically condensed luxury editorial headline (full Latin + Cyrillic parity) */
+.display-condensed {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+  transform: scaleY(1.16);
+  transform-origin: center center;
+  user-select: none;
+}
+
+:lang(ru) .display-condensed {
+  font-family: var(--font-display-cyr);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transform: scaleY(1.22);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Custom slim scrollbar for drawers & modals */
+.luxury-scroll::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.luxury-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.luxury-scroll::-webkit-scrollbar-thumb {
+  background: rgba(200, 169, 126, 0.35);
+}
+
+/* Hide visible horizontal scrollbars on editorial nav strips while keeping swipe scroll */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle film grain overlay for editorial photographic depth */
+.editorial-grain {
+  background-image: radial-gradient(rgba(245, 240, 232, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Focus visibility for keyboard accessibility */
+:focus-visible {
+  outline: 1px solid #c8a97e;
+  outline-offset: 3px;
+}
+
+/* Smooth pouring liquid & sheen keyframes */
+@keyframes shimmerFlow {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.92;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes cheeseStretch {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-10px) scaleY(1.38);
+    opacity: 0.92;
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(28px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-90px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-shimmer-flow {
+  stroke-dasharray: 240;
+  animation: shimmerFlow 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.animate-cheese-stretch {
+  animation: cheeseStretch 3.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-bubble-rise {
+  animation: bubbleRise var(--dur, 3.2s) ease-in infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer-flow,
+  .animate-cheese-stretch,
+  .animate-bubble-rise,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+}
