@@ -2,36 +2,36 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://ladolcevita-milano.example/</loc>
+    <loc>https://la-dolce-vita-mauve.vercel.app/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/og-cover.jpg</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/og-cover.jpg</image:loc>
       <image:title>LA DOLCE VITA — Ristorante Italiano, Milano</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/antipasti-burrata.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/antipasti-burrata.webp</image:loc>
       <image:title>Burrata — Antipasti</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/pasta-tartufo.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/pasta-tartufo.webp</image:loc>
       <image:title>Tagliolini al Tartufo Nero — Pasta &amp; Risotto</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/secondi-bistecca.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/secondi-bistecca.webp</image:loc>
       <image:title>Bistecca alla Fiorentina — Secondi Piatti</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/pizza-margherita.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/pizza-margherita.webp</image:loc>
       <image:title>Margherita DOP — Pizza Artigianale</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/dolci-tiramisu.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/dolci-tiramisu.webp</image:loc>
       <image:title>Tiramisu Classico — Dolci</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://ladolcevita-milano.example/dishes/bevande-negroni.webp</image:loc>
+      <image:loc>https://la-dolce-vita-mauve.vercel.app/dishes/bevande-negroni.webp</image:loc>
       <image:title>Negroni Classico — Bevande</image:title>
     </image:image>
   </url>

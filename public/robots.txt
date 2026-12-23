@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://la-dolce-vita-mauve.vercel.app/sitemap.xml

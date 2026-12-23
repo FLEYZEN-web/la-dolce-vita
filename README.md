@@ -1,5 +1,7 @@
 # LA DOLCE VITA — Ristorante Italiano
 
+**Live Demo:** [https://la-dolce-vita-mauve.vercel.app](https://la-dolce-vita-mauve.vercel.app)
+
 An editorial, luxury interactive web menu for a two-Michelin-star Italian restaurant in Milan. Built as a complete, production-ready web application featuring pure obsidian minimalism (`#000000`), oversized vertically condensed typography, transparent overhead stoneware food photography, living 60 FPS culinary micro-effects, macro ingredient decomposition, live ordering with kitchen tracking, and table reservations.
 
 ## Key Features
