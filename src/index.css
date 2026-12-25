@@ -330,10 +330,21 @@
   }
 
   /* A row that continues past the screen fades out instead of being cut through a letter. */
-  @media (width < 64rem) {
-    .edge-fade {
-      mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-    }
+  .edge-fade {
+    --before: 0px;
+    --after: 0px;
+  }
+
+  .edge-fade[data-before] {
+    --before: 32px;
+  }
+
+  .edge-fade[data-after] {
+    --after: 32px;
+  }
+
+  .edge-fade:is([data-before], [data-after]) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
   }
 
   .no-scrollbar {

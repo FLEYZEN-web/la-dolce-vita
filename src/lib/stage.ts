@@ -28,6 +28,8 @@ export interface Stage {
   mastWidth: number;
   mastStretch: number;
   copyWidth: number;
+  /** The column beside the plate is too narrow for a widely tracked label on one line. */
+  tightLabel: boolean;
 }
 
 /** The rim of the plate as a share of its square photograph. */
@@ -63,6 +65,7 @@ export function computeStage(w: number, h: number): Stage {
       mastTop, mastLeft, mastCap, mastWidth: width,
       mastStretch: 1.32,
       copyWidth,
+      tightLabel: false,
     };
   }
 
@@ -72,6 +75,7 @@ export function computeStage(w: number, h: number): Stage {
     const plate = Math.min(h * 0.625, w * 0.47, 760);
     const cy = Math.min(h * 0.565, h - 82 - plate / 2);
     const cx = Math.max(w * 0.54, gutter + 300 + plate / 2);
+    const copyWidth = clamp(cx - plate / 2 - gutter - 24, 260, 430);
     return {
       w, h, wide, low, short: false, gutter, plate, cx, cy,
       // The copy owns the left side: the previous plate only shows its rim in the margin there.
@@ -81,7 +85,8 @@ export function computeStage(w: number, h: number): Stage {
       sideScale: 0.44,
       mastTop, mastLeft: gutter, mastCap, mastWidth,
       mastStretch: 1.32,
-      copyWidth: clamp(cx - plate / 2 - gutter - 24, 260, 430),
+      copyWidth,
+      tightLabel: copyWidth < 350,
     };
   }
 
@@ -107,6 +112,7 @@ export function computeStage(w: number, h: number): Stage {
     mastTop, mastLeft: gutter, mastCap, mastWidth,
     mastStretch: 2.05,
     copyWidth: w - gutter * 2,
+    tightLabel: false,
   };
 }
 

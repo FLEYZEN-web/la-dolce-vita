@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Language } from '../types/menu';
 import { SLIDES, UI_COPY } from '../data/menuData';
+import { useEdgeFade } from '../hooks/useEdgeFade';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface BottomNavProps {
@@ -17,24 +18,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeSlideIndex, language
   const [mark, setMark] = useState({ x: 0, w: 0 });
   const isLast = activeSlideIndex === SLIDES.length - 1;
 
-  useLayoutEffect(() => {
-    const measure = () => {
-      const item = row.current?.querySelector<HTMLElement>('[aria-current]');
-      if (item) setMark({ x: item.offsetLeft, w: item.offsetWidth });
-    };
-    measure();
-    let live = true;
-    document.fonts.ready.then(() => live && measure());
-    return () => {
-      live = false;
-    };
-  }, [activeSlideIndex, language]);
+  const measure = useCallback(() => {
+    const item = row.current?.querySelector<HTMLElement>('[aria-current]');
+    if (!item) return;
+    const next = { x: item.offsetLeft, w: item.offsetWidth };
+    setMark((prev) => (prev.x === next.x && prev.w === next.w ? prev : next));
+  }, []);
+
+  useLayoutEffect(measure, [measure, activeSlideIndex, language]);
 
   useEffect(() => {
     const nav = row.current;
     if (!nav) return;
     nav.scrollTo({ left: mark.x - (nav.clientWidth - mark.w) / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [mark, reducedMotion]);
+
+  useEdgeFade(row, measure);
 
   return (
     <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(6px,env(safe-area-inset-bottom))] sm:px-8 sm:pb-3 lg:px-12">
@@ -47,7 +46,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeSlideIndex, language
         <nav
           ref={row}
           aria-label={language === 'ru' ? 'Разделы меню' : 'Menu categories'}
-          className="no-scrollbar edge-fade pointer-events-auto relative flex min-w-0 gap-5 overflow-x-auto sm:gap-6 lg:gap-8"
+          className="no-scrollbar edge-fade pointer-events-auto relative flex min-w-0 gap-5 overflow-x-auto sm:gap-4 min-[820px]:gap-6 xl:gap-8"
         >
           {SLIDES.map((slide) => {
             const active = slide.index === activeSlideIndex;
@@ -67,8 +66,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeSlideIndex, language
           })}
           <span
             aria-hidden="true"
-            className="absolute bottom-[8px] left-0 h-px w-[100px] origin-left bg-champagne transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: `translateX(${mark.x}px) scaleX(${mark.w / 100})` }}
+            className="absolute bottom-[8px] left-0 h-px w-px origin-left bg-champagne transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(${mark.x}px) scaleX(${mark.w})` }}
           />
         </nav>
 

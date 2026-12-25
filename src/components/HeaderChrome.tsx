@@ -43,7 +43,7 @@ export const HeaderChrome: React.FC<HeaderChromeProps> = ({
         <span className="font-editorial block text-[16px] leading-[1.35] font-medium tracking-[0.12em] whitespace-nowrap text-ivory transition-colors group-hover:text-champagne sm:text-[19px]">
           LA DOLCE VITA
         </span>
-        <span className="block text-[9px] font-medium tracking-[0.16em] text-limestone uppercase sm:text-[10px]">
+        <span className="block text-[9px] font-medium tracking-[0.16em] whitespace-nowrap text-limestone max-[374px]:tracking-[0.06em] uppercase sm:text-[10px]">
           {UI_COPY.brandSub[language]}
         </span>
       </button>
@@ -56,7 +56,7 @@ export const HeaderChrome: React.FC<HeaderChromeProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="font-editorial truncate text-[15px] text-limestone italic lg:text-[17px]"
+            className="font-editorial truncate text-[15px] max-[374px]:text-[13.5px] text-limestone italic lg:text-[17px]"
           >
             {currentSlide.tagline[language]}
           </m.p>

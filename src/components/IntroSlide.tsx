@@ -102,9 +102,9 @@ export const IntroSlide: React.FC<IntroSlideProps> = ({ language, stage, directi
           className="pointer-events-auto absolute"
           style={{ left: stage.gutter, width: stage.copyWidth, bottom: stage.low ? 52 : stage.wide ? 84 : 72 }}
         >
-          <p className={`label flex items-center gap-3 ${stage.h < 350 ? 'hidden' : ''}`}>
+          <p className={`label flex items-center whitespace-nowrap ${stage.tightLabel ? 'gap-2 tracking-[0.07em]' : 'gap-3'} ${stage.h < 350 ? 'hidden' : ''}`}>
             <span className="text-champagne">{UI_COPY.cityStamp[language]}</span>
-            {!stage.low && <span className="h-px w-7 bg-champagne/45" />}
+            {!stage.low && <span className={`h-px bg-champagne/45 ${stage.tightLabel ? 'w-3' : 'w-7'}`} />}
             {!stage.low && <span>{UI_COPY.michelin[language]}</span>}
           </p>
           <p

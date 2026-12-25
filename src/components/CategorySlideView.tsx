@@ -7,6 +7,7 @@ import { CategorySlide, Dish, Language } from '../types/menu';
 import { UI_COPY } from '../data/menuData';
 import { Stage } from '../lib/stage';
 import { formatPrice } from '../lib/format';
+import { useEdgeFade } from '../hooks/useEdgeFade';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { Masthead } from './Masthead';
 import { PlateCarousel } from './PlateCarousel';
@@ -87,6 +88,8 @@ export const CategorySlideView: React.FC<CategorySlideViewProps> = ({
     });
   }, [activeDishIndex, language, reducedMotion]);
 
+  useEdgeFade(strip);
+
   const add = () => {
     onAddToOrder(dish);
     setJustAddedId(dish.id);
@@ -163,7 +166,7 @@ export const CategorySlideView: React.FC<CategorySlideViewProps> = ({
           }}
         >
           <div className="flex min-h-[40px] items-center justify-between gap-2">
-            <p className={`label ${stage.wide ? 'leading-[1.5]' : 'truncate'}`}>
+            <p className={`label ${stage.wide ? 'leading-[1.5]' : 'truncate'} ${stage.tightLabel ? 'tracking-[0.07em]' : ''}`}>
               {(stage.low ? !dish.tags.includes('signature') : stage.w >= 640) && slide.eyebrow[language]}
               {dish.tags.includes('signature') ? (
                 <span className="text-champagne">
@@ -241,7 +244,7 @@ export const CategorySlideView: React.FC<CategorySlideViewProps> = ({
             className="pointer-events-auto absolute border-t border-ivory/12"
             style={{ left: stage.gutter, right: stage.gutter, bottom: stage.w < 640 ? 54 : 66 }}
           >
-            <div ref={strip} className="no-scrollbar relative flex gap-6 overflow-x-auto sm:gap-9">
+            <div ref={strip} className="no-scrollbar edge-fade relative flex gap-6 overflow-x-auto sm:gap-9">
               {dishes.map((item, i) => {
                 const active = i === activeDishIndex;
                 return (
