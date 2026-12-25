@@ -1,38 +1,35 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-const PREVIEW_SECURITY_HEADERS = {
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Resource-Policy': 'same-origin',
-};
+interface HeaderRule {
+  source: string;
+  headers: { key: string; value: string }[];
+}
+
+/** `npm run preview` answers with the production headers, so a CSP problem shows up before release. */
+function productionHeaders(): Record<string, string> {
+  const { headers } = JSON.parse(readFileSync('./vercel.json', 'utf8')) as { headers: HeaderRule[] };
+  const everywhere = headers.find((rule) => rule.source === '/(.*)')?.headers ?? [];
+  return Object.fromEntries(
+    everywhere
+      .filter(({ key }) => key !== 'Strict-Transport-Security')
+      .map(({ key, value }) => [key, value.replace('; upgrade-insecure-requests', '')])
+  );
+}
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: {
-    port: 5173,
-    host: true,
-  },
-  preview: {
-    port: 4173,
-    headers: PREVIEW_SECURITY_HEADERS,
-  },
+  server: { port: 5173, host: true },
+  preview: { port: 4173, headers: productionHeaders() },
   build: {
     target: 'es2022',
     sourcemap: false,
-    cssCodeSplit: true,
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
-        manualChunks: {
-          motion: ['motion'],
-          gsap: ['gsap'],
-        },
+        manualChunks: { react: ['react', 'react-dom', 'react-dom/client'], motion: ['motion/react', 'motion/react-m'] },
       },
     },
   },

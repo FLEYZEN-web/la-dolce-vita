@@ -1,94 +1,83 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Language } from '../types/menu';
 import { UI_COPY } from '../data/menuData';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { dishImage, dishSrcSet, HERO_SIZES, HERO_SLUG } from '../data/dishImages';
 
 const SESSION_KEY = 'ldv_preloader_seen_v1';
 
-interface EditorialPreloaderProps {
-  language: Language;
+export function shouldPreload(): boolean {
+  try {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    return false;
+  }
 }
 
-export const EditorialPreloader: React.FC<EditorialPreloaderProps> = ({ language }) => {
-  const reducedMotion = useReducedMotion();
-  const [visible, setVisible] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-      return !sessionStorage.getItem(SESSION_KEY);
-    } catch {
-      return false;
-    }
-  });
-  const [progress, setProgress] = useState(14);
+interface EditorialPreloaderProps {
+  language: Language;
+  active: boolean;
+  onDone: () => void;
+}
+
+/** Waits for what the first frame really needs, the typefaces and the hero plate, and no longer. */
+export const EditorialPreloader: React.FC<EditorialPreloaderProps> = ({ language, active, onDone }) => {
+  const [progress, setProgress] = useState(0.12);
 
   useEffect(() => {
-    if (!visible || reducedMotion) {
-      setVisible(false);
-      return;
-    }
-
-    const assets = ['/dishes/intro-hero.webp', '/dishes/antipasti-burrata.webp'];
-    assets.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-
-    const t1 = window.setTimeout(() => setProgress(68), 160);
-    const t2 = window.setTimeout(() => setProgress(100), 540);
-    const t3 = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(SESSION_KEY, '1');
-      } catch {
-        // Ignore storage errors
-      }
-      setVisible(false);
-    }, 920);
-
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
+    if (!active) return;
+    let live = true;
+    const bump = (to: number) => () => {
+      if (live) setProgress((p) => Math.max(p, to));
     };
-  }, [visible, reducedMotion]);
+    const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+    const hero = new Image();
+    hero.sizes = HERO_SIZES;
+    hero.srcset = dishSrcSet(HERO_SLUG);
+    hero.src = dishImage(HERO_SLUG, 640);
+    const ready = Promise.allSettled([
+      document.fonts.ready.then(bump(0.5)),
+      hero.decode().then(bump(0.85)),
+      pause(650),
+    ]);
+    Promise.race([ready, pause(2600)])
+      .then(bump(1))
+      .then(() => pause(240))
+      .then(() => {
+        if (!live) return;
+        try {
+          sessionStorage.setItem(SESSION_KEY, '1');
+        } catch {
+          // Private mode: the preloader will simply play again.
+        }
+        onDone();
+      });
+    return () => {
+      live = false;
+    };
+  }, [active, onDone]);
 
   return (
     <AnimatePresence>
-      {visible && (
-        <motion.div
+      {active && (
+        <m.div
           aria-hidden="true"
-          initial={{ y: 0, opacity: 1 }}
-          exit={{ y: '-100%', opacity: 1 }}
-          transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black px-6"
+          exit={{ y: '-100%' }}
+          transition={{ duration: 0.85, ease: [0.76, 0, 0.18, 1] }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black px-6 text-center"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col items-center text-center"
-          >
-            <span className="text-[9px] font-medium tracking-[0.42em] text-[#C8A97E] uppercase">
-              {UI_COPY.cityStamp[language]}
-            </span>
-            <div className="font-editorial mt-3 text-[34px] font-normal tracking-[0.22em] text-[#F5F0E8] sm:text-[44px]">
-              LA DOLCE VITA
-            </div>
-            <div className="mt-1.5 text-[9px] tracking-[0.34em] text-[#9E9589] uppercase">
-              {UI_COPY.brandSub[language]}
-            </div>
-
-            <div className="mt-8 h-[1px] w-44 overflow-hidden bg-[#F5F0E8]/15">
-              <motion.div
-                className="h-full bg-[#C8A97E]"
-                initial={{ width: '0%' }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </div>
-          </motion.div>
-        </motion.div>
+          <span className="label text-champagne">{UI_COPY.cityStamp[language]}</span>
+          <span className="font-editorial mt-3 text-[34px] tracking-[0.2em] text-ivory sm:text-[46px]">
+            LA DOLCE VITA
+          </span>
+          <span className="mt-8 h-px w-44 bg-ivory/15">
+            <span
+              className="block h-full origin-left bg-champagne transition-transform duration-500 ease-out"
+              style={{ transform: `scaleX(${progress})` }}
+            />
+          </span>
+        </m.div>
       )}
     </AnimatePresence>
   );

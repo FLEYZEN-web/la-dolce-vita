@@ -19,11 +19,11 @@ const ALLOWED_SEATINGS = new Set<ReservationRecord['seating']>([
   'terrace',
 ]);
 
-/** Strip ASCII control chars, angle brackets, and enforce strict max length */
+/** Strip control and invisible direction characters, angle brackets, and enforce strict max length */
 export function sanitizeText(value: unknown, maxLength: number): string {
   if (typeof value !== 'string') return '';
   return value
-    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2069\uFEFF<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
@@ -42,12 +42,34 @@ export function sanitizePhone(value: unknown): string {
   return value.replace(/[^0-9+\-()\s]/g, '').trim().slice(0, 24);
 }
 
-/** Strict YYYY-MM-DD calendar date validation */
+/** YYYY-MM-DD in the guest's own time zone. toISOString() would shift the day near midnight. */
+export function isoDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
+}
+
+/** The restaurant is closed on Mondays. */
+export function isRestDay(date: string): boolean {
+  return new Date(`${date}T12:00`).getDay() === 1;
+}
+
+/** A real calendar day in YYYY-MM-DD form: 2027-02-31 does not pass. */
 export function sanitizeDate(value: unknown): string {
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return value;
+    const parsed = new Date(`${value}T12:00`);
+    if (!Number.isNaN(parsed.getTime()) && isoDate(parsed) === value) return value;
   }
-  return new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  return isoDate(addDays(new Date(), 1));
+}
+
+/** A parseable timestamp that is not in the future. */
+function sanitizeTimestamp(value: unknown): string {
+  const time = typeof value === 'string' ? Date.parse(value) : NaN;
+  return new Date(Number.isNaN(time) ? Date.now() : Math.min(time, Date.now())).toISOString();
 }
 
 /** Proper Russian pluralization for guest count (1 гость, 2 гостя, 5 гостей) */
@@ -64,7 +86,7 @@ export function formatRuGuests(count: number): string {
 /**
  * Re-validates untrusted localStorage CartItem[] against our immutable dish catalog:
  * - Rejects unknown dishIds, invalid options, negative quantities, or tampered prices
- * - Always re-derives unitPrice, optionsTotal, dishImage, and localized labels from trusted catalog data
+ * - Always re-derives unitPrice, optionsTotal, and localized labels from trusted catalog data
  */
 export function validateStoredCart(raw: unknown): CartItem[] {
   if (!Array.isArray(raw)) return [];
@@ -95,7 +117,6 @@ export function validateStoredCart(raw: unknown): CartItem[] {
       dishId: dish.id,
       slideId: dish.slideId,
       dishName: dish.name,
-      dishImage: dish.image,
       unitPrice: dish.price,
       selectedOptionIds: sortedIds,
       selectedOptionLabels: trustedOptions.map((c) => c.label),
@@ -138,7 +159,7 @@ export function validateStoredOrders(raw: unknown): OrderRecord[] {
 
     valid.push({
       id,
-      createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : new Date().toISOString(),
+      createdAt: sanitizeTimestamp(obj.createdAt),
       tableNumber: sanitizeTableNumber(obj.tableNumber),
       guestName: sanitizeText(obj.guestName, 60),
       items,
@@ -185,7 +206,7 @@ export function validateStoredReservations(raw: unknown): ReservationRecord[] {
       name,
       phone,
       notes: sanitizeText(obj.notes, 160) || undefined,
-      createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : new Date().toISOString(),
+      createdAt: sanitizeTimestamp(obj.createdAt),
     });
   }
 

@@ -2,25 +2,23 @@
 
 **Live Demo:** [https://la-dolce-vita-mauve.vercel.app](https://la-dolce-vita-mauve.vercel.app)
 
-An editorial, luxury interactive web menu for a two-Michelin-star Italian restaurant in Milan. Built as a complete, production-ready web application featuring pure obsidian minimalism (`#000000`), oversized vertically condensed typography, transparent overhead stoneware food photography, living 60 FPS culinary micro-effects, macro ingredient decomposition, live ordering with kitchen tracking, and table reservations.
+An editorial, bilingual (RU / EN) web menu for an Italian fine-dining restaurant: pure black, gigantic condensed type, matte stoneware plates that overlap it, and food that behaves like food.
 
-## Key Features
+## What is inside
 
-- **7 Fullscreen Editorial Slides**: `Intro`, `Antipasti`, `Pasta & Risotto`, `Secondi`, `Pizza`, `Dolci`, and `Bevande` — navigable via wheel scroll (trackpad inertia-gated), keyboard (`↑↓`, `←→`, `1–7`, `M`, `C`, `Esc`), touch swipe, URL hash deep-linking (`#pasta/pasta-tartufo`), and direct category navigation.
-- **26 Studio Matte-Black Plate WebP Assets**: True alpha-transparent circular stoneware plates overlapping colossal condensed typography with 3D cursor perspective tilt and directional spring carousels.
-- **Living 60 FPS Culinary Micro-Effects**: Procedural volumetric steam (HTML5 Canvas), golden olive oil luster streams, glossy sauce pours, molten mozzarella stretch filaments, flowing dark chocolate glaze, and centered crystal glass perlage — with full `prefers-reduced-motion` support.
-- **Macro Close-Up & Ingredient Decomposition**: Interactive `1.3×` zoom, clickable ingredient origin hotspots, **Chef Finish** micro-effect triggers, allergen tags, clickable sommelier pairings, and real-time customization pricing.
-- **Persistent Cart, Sommelier Upsell & Live Kitchen Tracker**: `localStorage`-persisted order drawer with schema validation & catalog price verification, 10% service toggle, and 4-stage live kitchen status tracker (`Received → Preparing → Plating → Served`).
-- **Full Menu Index & Table Reservations**: Searchable/filterable full culinary catalog (`Signature`, `Vegetarian`, `Gluten-Free`, `Spicy`) and table booking modal with confirmation codes.
-- **Complete RU / EN Localization**: Full bilingual interface including Cyrillic condensed display typography (`Oswald 700`), localized dish titles, pluralization, dynamic document `<title>`, and accessible ARIA labels.
-- **Security & SEO Hardened**: Strict CSP, HSTS, `X-Frame-Options: DENY`, `Permissions-Policy`, runtime `localStorage` sanitization against price tampering/XSS, Schema.org `Restaurant` + `Menu` JSON-LD (6 sections, 25 items), `sitemap.xml`, `robots.txt`, PWA manifest, and custom `1200×630` Open Graph cover.
+- **7 full-screen slides**, driven by wheel, trackpad (one gesture, one step), keyboard (`↑↓`, `←→`, `1–7`, `M`, `C`, `Esc`), touch and deep links (`#pasta/pasta-tartufo`, `?lang=en`).
+- **A plate carousel on one spring.** Clicks, keys, drags and flicks move the same ring and can interrupt each other (`src/components/PlateCarousel.tsx`).
+- **Culinary effects in WebGL2** (`src/fx`): a liquid height film that refracts the photograph, glaze that runs down an edge, settling icing sugar, molten cheese, advected steam that reacts to the cursor, swirling drinks and bubbles. One canvas serves the whole site and its loop sleeps when nothing moves. Without WebGL2, or with reduced motion, the still photograph remains.
+- **Close-up mode**: ingredient callouts that never overlap, zoom, pan and pinch, and a chef's finish the guest can also pour by hand.
+- **Order drawer** with catalog-verified prices and a kitchen tracker that survives a reload, a searchable menu, and table reservations with inline validation.
+- **Accessibility**: focus trap and return in every dialog, inert background, one `<h1>`, 44 px targets, text contrast of at least 4.5:1, `prefers-reduced-motion`.
+- **Security**: a CSP with no third parties and no `unsafe-inline`, Trusted Types, HSTS, and sanitized `localStorage`.
 
-## Tech Stack
+The restaurant is fictional. Orders and reservations stay in the browser; nothing is sent to a server.
 
-- **React 19** + **TypeScript** + **Vite 6**
-- **GSAP 3** & **Motion** (60 FPS spring & timeline choreography)
-- **Tailwind CSS v4**
-- **Lucide React**
+## Tech stack
+
+React 19, TypeScript, Vite 6, Motion (`LazyMotion`), Tailwind CSS v4, WebGL2, Lucide. Fonts are self-hosted.
 
 ## Local Development
 
@@ -35,3 +33,9 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+`npm run preview` answers with the production headers from `vercel.json`, so a CSP problem shows up before release.
+
+## Dish photographs
+
+Masters live in `assets-src/dishes`. `scripts/build-dishes.py` (Pillow, NumPy) grades them and writes 160, 640 and 1024 px files to `public/dishes`. These are served as immutable, so when a picture changes, raise `VERSION` in the script together with `DISH_IMAGE_VERSION` in `src/data/dishImages.ts`.

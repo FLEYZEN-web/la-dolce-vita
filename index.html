@@ -2,62 +2,60 @@
 <html lang="ru" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="author" content="LA DOLCE VITA — Ristorante Italiano" />
-    <meta
-      name="keywords"
-      content="La Dolce Vita, Italian restaurant, fine dining Milano, Michelin star menu, antipasti, truffle pasta, Barolo, pizza artigianale, итальянский ресторан, высокая кухня, авторское меню"
-    />
 
-    <title>LA DOLCE VITA — Итальянский ресторан высокой кухни | Ristorante Italiano</title>
+    <title>La Dolce Vita — итальянский ресторан в Милане</title>
     <meta
       name="description"
-      content="LA DOLCE VITA — итальянский ресторан с двумя звёздами Мишлен в Милане. Интерактивное меню из 6 курсов и 25 авторских блюд: антипасти, домашняя паста, стейки, неаполитанская пицца, десерты и винная карта."
+      content="Итальянский ресторан высокой кухни в Милане. 6 курсов и 25 авторских блюд: антипасти, паста, основные блюда, пицца, десерты и винная карта."
     />
 
     <link rel="canonical" href="https://la-dolce-vita-mauve.vercel.app/" />
+    <link rel="alternate" hreflang="ru" href="https://la-dolce-vita-mauve.vercel.app/" />
+    <link rel="alternate" hreflang="en" href="https://la-dolce-vita-mauve.vercel.app/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://la-dolce-vita-mauve.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph / Social Preview -->
-    <meta property="og:type" content="restaurant" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LA DOLCE VITA" />
-    <meta property="og:title" content="LA DOLCE VITA — Ristorante Italiano · Milano" />
+    <meta property="og:title" content="La Dolce Vita — итальянский ресторан в Милане" />
     <meta
       property="og:description"
-      content="The art of Italian gastronomy, distilled to pure essence. Explore 6 courses and 25 artisanal creations with live kitchen ordering."
+      content="Итальянский ресторан высокой кухни в Милане. 6 курсов и 25 авторских блюд: антипасти, паста, основные блюда, пицца, десерты и винная карта."
     />
     <meta property="og:url" content="https://la-dolce-vita-mauve.vercel.app/" />
     <meta property="og:image" content="https://la-dolce-vita-mauve.vercel.app/og-cover.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LA DOLCE VITA — Signature black truffle tagliolini on matte black stoneware" />
+    <meta property="og:image:alt" content="La Dolce Vita — тальолини с чёрным трюфелем на матовой чёрной тарелке" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LA DOLCE VITA — Ristorante Italiano · Milano" />
+    <meta name="twitter:title" content="La Dolce Vita — итальянский ресторан в Милане" />
     <meta
       name="twitter:description"
-      content="Two-Michelin-Star Italian Fine Gastronomy. Explore 6 courses and 25 artisanal creations."
+      content="Итальянский ресторан высокой кухни в Милане. 6 курсов и 25 авторских блюд: антипасти, паста, основные блюда, пицца, десерты и винная карта."
     />
     <meta name="twitter:image" content="https://la-dolce-vita-mauve.vercel.app/og-cover.jpg" />
-    <meta name="twitter:image:alt" content="LA DOLCE VITA — Signature truffle tagliolini" />
+    <meta name="twitter:image:alt" content="La Dolce Vita — тальолини с чёрным трюфелем на матовой чёрной тарелке" />
 
-    <!-- Preload critical LCP hero plate -->
-    <link rel="preload" as="image" href="/dishes/intro-hero.webp" type="image/webp" fetchpriority="high" />
-
-    <!-- Fonts: Anton (Latin display), Oswald 700 (Cyrillic+Latin condensed display), Cormorant Garamond (editorial serif), Inter (UI sans) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The largest paint: the hero plate in the size this screen needs -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=Oswald:wght@600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      imagesrcset="/dishes/intro-hero-640.v2.webp 640w, /dishes/intro-hero-1024.v2.webp 1024w"
+      imagesizes="(min-aspect-ratio: 21/20) 62vh, 90vw"
     />
 
     <!-- Structured Data (Schema.org Restaurant + Full Menu Rich Results) -->
@@ -65,6 +63,7 @@
       {
         "@context": "https://schema.org",
         "@type": "Restaurant",
+        "@id": "https://la-dolce-vita-mauve.vercel.app/#restaurant",
         "name": "LA DOLCE VITA — Ristorante Italiano",
         "description": "Two-Michelin-Star Italian fine dining restaurant in Milan offering Antipasti, handmade Pasta & Risotto, Secondi Piatti, wood-fired Pizza, Dolci, and rare cellar vintages.",
         "url": "https://la-dolce-vita-mauve.vercel.app/",
@@ -72,7 +71,7 @@
         "servesCuisine": ["Italian", "Fine Dining", "Mediterranean"],
         "priceRange": "€€€€",
         "telephone": "+39-02-8940-1984",
-        "acceptsReservations": true,
+        "acceptsReservations": "True",
         "award": "Two Michelin Stars",
         "address": {
           "@type": "PostalAddress",
@@ -96,7 +95,9 @@
         ],
         "hasMenu": {
           "@type": "Menu",
-          "name": "Autumn · Winter Collection",
+          "name": "Autumn / Winter collection",
+          "inLanguage": ["ru", "en"],
+          "url": "https://la-dolce-vita-mauve.vercel.app/#antipasti",
           "hasMenuSection": [
             {
               "@type": "MenuSection",
@@ -164,10 +165,10 @@
       }
     </script>
   </head>
-  <body class="bg-black text-[#F5F0E8] antialiased selection:bg-[#C8A97E]/30 selection:text-[#F5F0E8]">
+  <body>
     <div id="root"></div>
     <noscript>
-      <div style="background:#000;color:#F5F0E8;padding:40px;font-family:Georgia,serif;max-width:720px;margin:0 auto;">
+      <div class="noscript">
         <h1>LA DOLCE VITA — Ristorante Italiano</h1>
         <p>Via Brera 28, 20121 Milano · Tue–Sun 18:30–23:30 · +39 02 8940 1984</p>
         <p>Antipasti, Pasta &amp; Risotto, Secondi Piatti, Pizza Artigianale, Dolci, Bevande. Enable JavaScript for the full interactive culinary experience.</p>

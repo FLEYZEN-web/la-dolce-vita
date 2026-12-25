@@ -60,7 +60,6 @@ export interface Dish {
   subtitle: LocalizedText;
   story: LocalizedText;
   price: number;
-  image: string;
   effect: CulinaryEffectType;
   effectLabel: LocalizedText;
   prepMinutes: number;
@@ -90,7 +89,6 @@ export interface CartItem {
   dishId: string;
   slideId: Exclude<SlideId, 'intro'>;
   dishName: LocalizedText;
-  dishImage: string;
   unitPrice: number;
   selectedOptionIds: string[];
   selectedOptionLabels: LocalizedText[];

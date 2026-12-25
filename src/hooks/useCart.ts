@@ -89,7 +89,6 @@ export function useRestaurantState() {
           dishId: dish.id,
           slideId: dish.slideId,
           dishName: dish.name,
-          dishImage: dish.image,
           unitPrice: dish.price,
           selectedOptionIds: sortedIds,
           selectedOptionLabels: chosenOptions.map((c) => c.label),

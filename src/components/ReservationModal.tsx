@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { CheckCircle2, X } from 'lucide-react';
 import { Language, ReservationRecord } from '../types/menu';
 import { UI_COPY } from '../data/menuData';
-import { formatRuGuests } from '../utils/security';
+import { addDays, formatRuGuests, isoDate, isRestDay } from '../utils/security';
+import { useDialog } from '../hooks/useDialog';
 import { soundEngine } from '../utils/sound';
 
 interface ReservationModalProps {
@@ -16,6 +18,12 @@ interface ReservationModalProps {
 
 const TIMES = ['18:30', '19:30', '20:30', '21:30', '22:15'];
 
+/** Tomorrow, or Tuesday when tomorrow is the day off. */
+function firstOpenEvening(): string {
+  const tomorrow = addDays(new Date(), 1);
+  return isoDate(isRestDay(isoDate(tomorrow)) ? addDays(tomorrow, 1) : tomorrow);
+}
+
 export const ReservationModal: React.FC<ReservationModalProps> = ({
   open,
   language,
@@ -23,8 +31,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   onClose,
   onCreateReservation,
 }) => {
-  const defaultDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const [date, setDate] = useState(defaultDate);
+  const [date, setDate] = useState(firstOpenEvening);
+  const [errors, setErrors] = useState<Partial<Record<'date' | 'name' | 'phone', string>>>({});
   const [time, setTime] = useState('20:30');
   const [guests, setGuests] = useState(2);
   const [seating, setSeating] = useState<ReservationRecord['seating']>('salon');
@@ -36,21 +44,27 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   useEffect(() => {
     if (open) {
       setConfirmed(null);
+      setErrors({});
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const root = useRef<HTMLDivElement | null>(null);
+  useDialog(open, root, onClose);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    const ru = language === 'ru';
+    const found: typeof errors = {};
+    if (!date || date < isoDate(new Date())) found.date = ru ? 'Выберите будущую дату' : 'Choose an upcoming date';
+    else if (isRestDay(date)) found.date = ru ? 'По понедельникам мы закрыты' : 'We are closed on Mondays';
+    if (!name.trim()) found.name = ru ? 'Укажите имя' : 'Enter your name';
+    if (phone.replace(/\D/g, '').length < 7) found.phone = ru ? 'Укажите номер полностью' : 'Enter the full number';
+    setErrors(found);
+    const first = (['date', 'name', 'phone'] as const).find((key) => found[key]);
+    if (first) {
+      document.getElementById(`res-${first}`)?.focus();
+      return;
+    }
     soundEngine.playAdd();
     const rec = onCreateReservation({
       date,
@@ -70,32 +84,34 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
+          ref={root}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={language === 'ru' ? 'Бронирование стола' : 'Reserve a Table'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 px-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 px-4"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.3 }}
-            className="luxury-scroll relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto border border-[#C8A97E]/25 bg-black p-7 text-[#F5F0E8] sm:p-10"
+            className="luxury-scroll relative max-h-[92dvh] w-full max-w-[520px] overflow-y-auto border border-champagne/25 bg-black p-6 text-ivory sm:p-10"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label={language === 'ru' ? 'Закрыть окно бронирования' : 'Close reservation modal'}
-              className="absolute top-6 right-6 text-[#9E9589] transition-colors hover:text-[#F5F0E8]"
+              className="icon-button absolute top-3 right-3"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="text-[9px] tracking-[0.28em] text-[#C8A97E] uppercase">
+            <div className="text-[11px] tracking-[0.14em] text-champagne uppercase">
               {UI_COPY.addressShort[language]}
             </div>
             <h2 className="font-editorial mt-1.5 text-[32px] leading-none font-normal">
@@ -104,16 +120,16 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
             {confirmed ? (
               <div className="mt-8 space-y-5 py-4 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-[#C8A97E]" strokeWidth={1.3} />
+                <CheckCircle2 className="mx-auto h-10 w-10 text-champagne" strokeWidth={1.3} />
                 <div>
-                  <div className="text-[10px] tracking-[0.28em] text-[#C8A97E] uppercase">
+                  <div className="text-[11px] tracking-[0.14em] text-champagne uppercase">
                     {language === 'ru' ? 'ПОДТВЕРЖДЕНО' : 'CONFIRMED'} · {confirmed.code}
                   </div>
-                  <p className="font-editorial mt-2 text-[26px] text-[#F5F0E8]">
+                  <p className="font-editorial mt-2 text-[26px] text-ivory">
                     {confirmed.name}, {formatGuests(confirmed.guests)}
                   </p>
-                  <p className="mt-1 text-[13px] text-[#9E9589]">
-                    {confirmed.date} · {confirmed.time} ·{' '}
+                  <p className="mt-1 text-[14px] text-limestone">
+                    {formatDay(confirmed.date, language)}, {confirmed.time} ·{' '}
                     {confirmed.seating === 'salon'
                       ? language === 'ru'
                         ? 'Главный зал'
@@ -130,37 +146,40 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-4 bg-[#F5F0E8] px-7 py-3 text-[10px] font-semibold tracking-[0.22em] text-black uppercase transition-colors hover:bg-[#C8A97E]"
+                  className="button-solid mt-4"
                 >
                   {language === 'ru' ? 'Вернуться в меню' : 'Return to Menu'}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-7 space-y-6">
+              <form noValidate onSubmit={handleSubmit} className="mt-7 space-y-6">
                 <div className="grid grid-cols-2 gap-5">
                   <div>
-                    <label htmlFor="res-date" className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                    <label htmlFor="res-date" className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                       {language === 'ru' ? 'Дата' : 'Date'}
                     </label>
                     <input
                       id="res-date"
                       type="date"
                       required
-                      min={new Date().toISOString().slice(0, 10)}
+                      min={isoDate(new Date())}
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className="mt-2 w-full border-b border-[#F5F0E8]/25 bg-transparent pb-2 text-[13px] text-[#F5F0E8] focus:border-[#C8A97E] focus:outline-none"
+                      className="field"
+                      aria-invalid={Boolean(errors.date)}
+                      aria-describedby={errors.date ? 'res-date-error' : undefined}
                     />
+                    <FieldError id="res-date-error" text={errors.date} />
                   </div>
                   <div>
-                    <label htmlFor="res-guests" className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                    <label htmlFor="res-guests" className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                       {language === 'ru' ? 'Гости' : 'Guests'}
                     </label>
                     <select
                       id="res-guests"
                       value={guests}
                       onChange={(e) => setGuests(Number(e.target.value))}
-                      className="mt-2 w-full border-b border-[#F5F0E8]/25 bg-black pb-2 text-[13px] text-[#F5F0E8] focus:border-[#C8A97E] focus:outline-none"
+                      className="field"
                     >
                       {[1, 2, 3, 4, 5, 6, 8].map((n) => (
                         <option key={n} value={n}>
@@ -172,7 +191,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                  <span className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                     {language === 'ru' ? 'Время посадки' : 'Evening Seating'}
                   </span>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -181,10 +200,11 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                         key={slot}
                         type="button"
                         onClick={() => setTime(slot)}
-                        className={`border px-3.5 py-1.5 text-[11px] tabular-nums transition-colors ${
+                        aria-pressed={time === slot}
+                        className={`min-h-[44px] border px-3.5 text-[14px] tabular-nums transition-colors ${
                           time === slot
-                            ? 'border-[#C8A97E] bg-[#C8A97E] text-black'
-                            : 'border-[#F5F0E8]/20 text-[#9E9589] hover:border-[#F5F0E8]/50 hover:text-[#F5F0E8]'
+                            ? 'border-champagne bg-champagne text-black'
+                            : 'border-ivory/20 text-limestone hover:border-ivory/50 hover:text-ivory'
                         }`}
                       >
                         {slot}
@@ -194,7 +214,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                  <span className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                     {language === 'ru' ? 'Атмосфера' : 'Seating Preference'}
                   </span>
                   <div className="mt-2.5 grid grid-cols-3 gap-2">
@@ -209,10 +229,11 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                         key={opt.id}
                         type="button"
                         onClick={() => setSeating(opt.id)}
-                        className={`border py-2 text-[10px] tracking-[0.14em] uppercase transition-colors ${
+                        aria-pressed={seating === opt.id}
+                        className={`min-h-[44px] border px-1 text-[13px] transition-colors ${
                           seating === opt.id
-                            ? 'border-[#C8A97E] text-[#C8A97E]'
-                            : 'border-[#F5F0E8]/15 text-[#9E9589] hover:text-[#F5F0E8]'
+                            ? 'border-champagne text-champagne'
+                            : 'border-ivory/15 text-limestone hover:text-ivory'
                         }`}
                       >
                         {opt[language]}
@@ -223,39 +244,47 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="res-name" className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                    <label htmlFor="res-name" className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                       {language === 'ru' ? 'Ваше имя' : 'Full Name'}
                     </label>
                     <input
                       id="res-name"
+                      autoComplete="name"
                       type="text"
                       required
                       maxLength={60}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={language === 'ru' ? 'София Росси' : 'Sofia Rossi'}
-                      className="mt-1.5 w-full border-b border-[#F5F0E8]/25 bg-transparent pb-2 text-[13px] text-[#F5F0E8] placeholder:text-[#9E9589]/40 focus:border-[#C8A97E] focus:outline-none"
+                      className="field"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'res-name-error' : undefined}
                     />
+                    <FieldError id="res-name-error" text={errors.name} />
                   </div>
                   <div>
-                    <label htmlFor="res-phone" className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                    <label htmlFor="res-phone" className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                       {language === 'ru' ? 'Телефон' : 'Phone'}
                     </label>
                     <input
                       id="res-phone"
+                      autoComplete="tel"
                       type="tel"
                       required
                       maxLength={24}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+39 02 1234 5678"
-                      className="mt-1.5 w-full border-b border-[#F5F0E8]/25 bg-transparent pb-2 text-[13px] text-[#F5F0E8] placeholder:text-[#9E9589]/40 focus:border-[#C8A97E] focus:outline-none"
+                      className="field"
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? 'res-phone-error' : undefined}
                     />
+                    <FieldError id="res-phone-error" text={errors.phone} />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="res-notes" className="block text-[9px] tracking-[0.24em] text-[#9E9589] uppercase">
+                  <label htmlFor="res-notes" className="block text-[11px] tracking-[0.14em] text-limestone uppercase">
                     {language === 'ru' ? 'Особые пожелания' : 'Occasion or Dietary Notes'}
                   </label>
                   <input
@@ -265,31 +294,43 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder={language === 'ru' ? 'Годовщина, винное сопровождение...' : 'Anniversary, wine pairing...'}
-                    className="mt-1.5 w-full border-b border-[#F5F0E8]/25 bg-transparent pb-2 text-[13px] text-[#F5F0E8] placeholder:text-[#9E9589]/40 focus:border-[#C8A97E] focus:outline-none"
+                    className="field"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-[#F5F0E8] py-3.5 text-[10px] font-semibold tracking-[0.24em] text-black uppercase transition-colors hover:bg-[#C8A97E]"
+                  className="button-solid w-full"
                 >
                   {language === 'ru' ? 'Подтвердить бронь' : 'Confirm Reservation'}
                 </button>
 
                 {reservations.length > 0 && (
-                  <div className="border-t border-[#F5F0E8]/10 pt-4 text-[11px] text-[#9E9589]">
-                    <span className="text-[#C8A97E]">
+                  <div className="border-t border-ivory/10 pt-4 text-[12.5px] text-limestone">
+                    <span className="text-champagne">
                       {language === 'ru' ? 'Последняя бронь:' : 'Latest booking:'}
                     </span>{' '}
-                    {reservations[0].code} — {reservations[0].date} {reservations[0].time} (
+                    {reservations[0].code} — {formatDay(reservations[0].date, language)}, {reservations[0].time} (
                     {formatGuests(reservations[0].guests)})
                   </div>
                 )}
               </form>
             )}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
 };
+
+function formatDay(date: string, language: Language): string {
+  const locale = language === 'ru' ? 'ru-RU' : 'en-GB';
+  return new Date(`${date}T12:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+const FieldError: React.FC<{ id: string; text?: string }> = ({ id, text }) =>
+  text ? (
+    <p id={id} role="alert" className="mt-1.5 text-[13px] text-[#e89a80]">
+      {text}
+    </p>
+  ) : null;
