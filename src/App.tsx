@@ -26,6 +26,16 @@ const CartDrawer = lazy(() => loadCart().then((x) => ({ default: x.CartDrawer })
 const MenuOverlay = lazy(() => loadMenu().then((x) => ({ default: x.MenuOverlay })));
 const ReservationModal = lazy(() => loadReservation().then((x) => ({ default: x.ReservationModal })));
 
+let dialogs: Promise<unknown> | null = null;
+/** All dialogs at once. A failed request is forgotten, so the next attempt asks again. */
+function loadDialogs(): Promise<unknown> {
+  dialogs ??= Promise.all([loadMacro(), loadCart(), loadMenu(), loadReservation()]).catch((error) => {
+    dialogs = null;
+    throw error;
+  });
+  return dialogs;
+}
+
 const LANG_KEY = 'ldv_lang_v1';
 const LAST = SLIDES.length - 1;
 
@@ -78,6 +88,26 @@ export function App() {
   const dishIndex = dishIndices[slide.id] ?? 0;
   const activeDish: Dish | undefined = slide.dishes[dishIndex];
   const modalOpen = Boolean(closeUp || dialog);
+
+  /** Opens a dialog only once its code has arrived: until then the page stays usable. */
+  const withDialogs = useCallback(
+    (show: () => void) => {
+      if (dialogsReady) {
+        show();
+        return;
+      }
+      loadDialogs().then(
+        () => {
+          setDialogsReady(true);
+          show();
+        },
+        () => {
+          // Offline or mid-release. public/recover.js reloads the page if that would help.
+        }
+      );
+    },
+    [dialogsReady]
+  );
 
   const goToSlide = useCallback((next: number) => {
     setView((prev) => {
@@ -165,11 +195,12 @@ export function App() {
         image.src = dishImage(slug, 640);
       });
       if (!dialogsReady) {
-        Promise.all([loadMacro(), loadCart(), loadMenu(), loadReservation()])
-          .then(() => setDialogsReady(true))
-          .catch(() => {
-            // Offline: each dialog will be requested again when it is opened.
-          });
+        loadDialogs().then(
+          () => setDialogsReady(true),
+          () => {
+            // They will be requested again when one is opened.
+          }
+        );
       }
     }, 1200);
     return () => window.clearTimeout(timer);
@@ -192,8 +223,8 @@ export function App() {
         Home: () => goToSlide(0),
         End: () => goToSlide(LAST),
         // Physical keys, so that the shortcuts also work in the Russian layout.
-        KeyM: () => setDialog('menu'),
-        KeyC: () => setDialog('cart'),
+        KeyM: () => withDialogs(() => setDialog('menu')),
+        KeyC: () => withDialogs(() => setDialog('cart')),
       };
       const digit = /^(?:Digit|Numpad)([1-7])$/.exec(e.code);
       const action = digit ? () => goToSlide(Number(digit[1]) - 1) : actions[e.key] ?? actions[e.code];
@@ -203,7 +234,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, goToSlide, stepDish, stepSlide]);
+  }, [modalOpen, goToSlide, stepDish, stepSlide, withDialogs]);
 
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
@@ -234,12 +265,12 @@ export function App() {
 
   const inspect = useCallback((dish: Dish, from: DOMRect | null) => {
     soundEngine.playTick();
-    setCloseUp({ dish, from });
-  }, []);
+    withDialogs(() => setCloseUp({ dish, from }));
+  }, [withDialogs]);
 
   const open = (next: Dialog) => {
     soundEngine.playTick();
-    setDialog(next);
+    withDialogs(() => setDialog(next));
   };
 
   const onLoaded = useCallback(() => setLoading(false), []);
@@ -320,8 +351,8 @@ export function App() {
           />
         </div>
 
-        <Suspense fallback={null}>
-          {(dialogsReady || closeUp) && (
+        {dialogsReady && (
+          <Suspense fallback={null}>
             <MacroCloseUpModal
               dish={closeUp?.dish ?? null}
               from={closeUp?.from ?? null}
@@ -330,8 +361,6 @@ export function App() {
               onClose={() => setCloseUp(null)}
               onAdd={addDish}
             />
-          )}
-          {(dialogsReady || dialog === 'cart') && (
             <CartDrawer
               open={dialog === 'cart'}
               language={language}
@@ -346,8 +375,6 @@ export function App() {
               onPlaceOrder={cart.placeOrder}
               onAdvanceOrderStatus={cart.advanceOrderStatus}
             />
-          )}
-          {(dialogsReady || dialog === 'menu') && (
             <MenuOverlay
               open={dialog === 'menu'}
               language={language}
@@ -356,8 +383,6 @@ export function App() {
               onJumpToSlide={goToSlide}
               onOpenReservation={() => setDialog('reservation')}
             />
-          )}
-          {(dialogsReady || dialog === 'reservation') && (
             <ReservationModal
               open={dialog === 'reservation'}
               language={language}
@@ -365,8 +390,8 @@ export function App() {
               onClose={() => setDialog(null)}
               onCreateReservation={cart.createReservation}
             />
-          )}
-        </Suspense>
+          </Suspense>
+        )}
       </MotionConfig>
     </LazyMotion>
   );

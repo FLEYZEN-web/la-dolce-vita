@@ -36,6 +36,10 @@ npm run preview
 
 `npm run preview` answers with the production headers from `vercel.json`, so a CSP problem shows up before release.
 
+## Releases
+
+Every push to `main` goes live. For a few seconds the host can mix two versions and answer 404 with a one-year cache header. `public/recover.js` notices missing styles, scripts or lazy parts, waits until the current version is complete, replaces the cached copies and reloads the page once. Keep its name fixed and free of imports.
+
 ## Dish photographs
 
 Masters live in `assets-src/dishes`. `scripts/build-dishes.py` (Pillow, NumPy) grades them and writes 160, 640 and 1024 px files to `public/dishes`. These are served as immutable, so when a picture changes, raise `VERSION` in the script together with `DISH_IMAGE_VERSION` in `src/data/dishImages.ts`.
